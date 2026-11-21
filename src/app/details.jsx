@@ -6,7 +6,7 @@ import { articles, calculerTTC } from "@/app/data/Article";
 export default function Details() {
 
   // 1. Récupérer le code de l'article
-  const params = useLocalSearchParams<{ code?: string | string[] }>();
+  const params = useLocalSearchParams();
   const code = Array.isArray(params.code) ? params.code[0] : params.code;
 
   // 2. Rechercher l'article

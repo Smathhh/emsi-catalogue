@@ -1,0 +1,34 @@
+import { Stack } from "expo-router";
+import { AuthProvider, useAuth } from "../contexte/contexte";
+
+// Navigation principale : choisit les écrans selon que l'utilisateur est connecté ou non
+function RootNavigator() {
+  const { user } = useAuth();
+  const estConnecte = user !== null;
+
+  return (
+    <Stack>
+      {/* Écrans accessibles UNIQUEMENT si connecté */}
+      <Stack.Protected guard={estConnecte}>
+        <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="Drawer" options={{ headerShown: false }} />
+        <Stack.Screen name="details" options={{ title: "Détails article" }} />
+        <Stack.Screen name="detail-client" options={{ title: "Détail client" }} />
+      </Stack.Protected>
+
+      {/* Écran accessible UNIQUEMENT si NON connecté */}
+      <Stack.Protected guard={!estConnecte}>
+        <Stack.Screen name="login" options={{ headerShown: false }} />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
+// Le Provider entoure TOUTE l'application
+export default function RootLayout() {
+  return (
+    <AuthProvider>
+      <RootNavigator />
+    </AuthProvider>
+  );
+}

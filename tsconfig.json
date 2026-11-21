@@ -16,5 +16,5 @@
     "**/*.tsx",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
-  ]
+, "src/app/Drawer/tabs/client.jsx", "src/app/Drawer/tabs/_layout.jsx", "src/app/Drawer/tabs/index.jsx", "src/app/Drawer/tabs/profile.jsx", "src/app/Drawer/_layout.jsx", "src/app/_layout.jsx", "src/app/apropos.jsx", "src/app/details.jsx", "src/app/explore.jsx", "src/app/index.jsx", "src/app/privacy.jsx"  ]
 }
