@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
-import { clients } from "../../data/Client";
+import { clients } from "@/data/Client";
 
 export default function Clients() {
   return (

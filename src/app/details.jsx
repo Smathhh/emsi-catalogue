@@ -1,7 +1,7 @@
+import { articles, calculerTTC } from "@/data/Article";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Button, StyleSheet, Text, View } from "react-native";
-import { articles, calculerTTC } from "@/app/data/Article";
 
 export default function Details() {
 

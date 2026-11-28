@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { Button, StyleSheet, Text, View } from "react-native";
-import { clients } from "./data/Client";
+import { clients } from "@/data/Client";
 
 export default function DetailClient() {
   const params = useLocalSearchParams();

@@ -1,6 +1,6 @@
 import { router } from "expo-router";
 import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
-import { articles } from "../../data/Article";
+import { articles } from "@/data/Article";
 
 
 export default function Accueil() {

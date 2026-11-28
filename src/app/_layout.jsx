@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { AuthProvider, useAuth } from "../contexte/contexte";
+import { AuthProvider, useAuth } from "../context/AuthContext";
 
 // Navigation principale : choisit les écrans selon que l'utilisateur est connecté ou non
 function RootNavigator() {
