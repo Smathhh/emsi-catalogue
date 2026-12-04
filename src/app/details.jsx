@@ -1,9 +1,11 @@
 import { articles, calculerTTC } from "@/data/Article";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Button, StyleSheet, Text, View } from "react-native";
+import { Button, Pressable, StyleSheet, Text, View } from "react-native";
+import { usePanier } from "../store/panierStore";
 
 export default function Details() {
+  const ajouter = usePanier((state) => state.ajouter);
 
   // 1. Récupérer le code de l'article
   const params = useLocalSearchParams();
@@ -71,6 +73,13 @@ export default function Details() {
         Total TTC : {total.toFixed(2)} MAD
       </Text>
 
+      <Pressable
+        style={styles.boutonAjouter}
+        onPress={() => ajouter(article)}
+      >
+        <Text style={styles.texteBouton}>Ajouter au panier</Text>
+      </Pressable>
+
       <Button
         title="Retour au catalogue"
         onPress={() => router.back()}
@@ -117,6 +126,20 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "green",
     marginBottom: 25
+  },
+
+  boutonAjouter: {
+    backgroundColor: "#1D4ED8",
+    padding: 12,
+    borderRadius: 8,
+    alignItems: "center",
+    marginBottom: 12
+  },
+
+  texteBouton: {
+    color: "white",
+    fontWeight: "bold",
+    fontSize: 16
   }
 
 });

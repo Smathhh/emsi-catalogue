@@ -1,40 +1,55 @@
 import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { articles } from "@/data/Article";
 import { usePanier } from "../../../store/panierStore";
 
 
-export default function Accueil() {
+function BoutonAjouter({ item }) {
   const ajouter = usePanier((state) => state.ajouter);
+  const quantite = usePanier(
+    (s) => s.articles.find((a) => a.id === item.id)?.quantite ?? 0
+  );
 
   return (
-    <ScrollView style={styles.container}>
+    <Pressable
+      style={styles.boutonAjouter}
+      onPress={() => ajouter(item)}
+    >
+      <Text style={styles.texteBouton}>
+        {quantite > 0 ? `Déjà dans le panier (${quantite})` : "Ajouter au panier"}
+      </Text>
+    </Pressable>
+  );
+}
+
+export default function Accueil() {
+
+  return (
+    <View style={styles.container}>
 
       <Text style={styles.titre}>
         Catalogue EMSI
       </Text>
 
-      {articles.map(a => (
-        <View key={a.code} style={styles.carte}>
-          <Pressable
-            onPress={() => router.push({
-              pathname: "/details", params: { code: a.code }
-            })}>
-            <Text style={{ fontWeight: "bold" }}>{a.nom}</Text>
-            <Text>{a.famille} — {a.gamme}</Text>
-            <Text style={styles.prix}>{a.prixHT} DH</Text>
-          </Pressable>
-          <Pressable
-            style={styles.boutonAjouter}
-            onPress={() => ajouter({ id: a.code, nom: a.nom, prix: a.prixHT })}
-          >
-            <Text style={styles.texteBouton}>Ajouter au panier</Text>
-          </Pressable>
-        </View>
-      ))}
+      <FlatList
+        data={articles}
+        keyExtractor={(item) => String(item.id)}
+        renderItem={({ item }) => (
+          <View style={styles.carte}>
+            <Pressable
+              onPress={() => router.push({
+                pathname: "/details", params: { code: item.code }
+              })}>
+              <Text style={{ fontWeight: "bold" }}>{item.nom}</Text>
+              <Text>{item.famille} — {item.gamme}</Text>
+              <Text style={styles.prix}>{item.prixHT} DH</Text>
+            </Pressable>
+            <BoutonAjouter item={item} />
+          </View>
+        )}
+      />
 
-
-    </ScrollView>
+    </View>
   );
 }
 

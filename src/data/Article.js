@@ -1,25 +1,12 @@
-export interface Article {
-  code: string;
-  nom: string;
-  famille: string;
-  gamme: string;
-  marque: string;
-  prixHT: number;
-  tva: number;
-  stock: number;
-  seuilAlerte: number;
-  unite: string;
-  description: string;
-  actif: boolean;
-}
-
-export const articles: Article[] = [
+export const articles = [
   {
+    id: 1,
     code: "ART001",
     nom: "PC Lenovo ThinkPad",
     famille: "Informatique",
     gamme: "PC portable",
     marque: "Lenovo",
+  
     prixHT: 6500,
     tva: 20,
     stock: 15,
@@ -29,11 +16,13 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 2,
     code: "ART002",
     nom: "Écran Dell 24 pouces",
     famille: "Informatique",
     gamme: "Écran",
     marque: "Dell",
+    
     prixHT: 1900,
     tva: 20,
     stock: 3,
@@ -43,6 +32,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 3,
     code: "ART003",
     nom: "Souris Logitech",
     famille: "Périphériques",
@@ -57,6 +47,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 4,
     code: "ART004",
     nom: "Clavier HP",
     famille: "Périphériques",
@@ -71,6 +62,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 5,
     code: "ART005",
     nom: "Routeur TP-Link",
     famille: "Réseau",
@@ -85,6 +77,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 6,
     code: "ART006",
     nom: "Switch Cisco 24 ports",
     famille: "Réseau",
@@ -99,6 +92,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 7,
     code: "ART007",
     nom: "SSD Samsung 1 To",
     famille: "Stockage",
@@ -113,6 +107,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 8,
     code: "ART008",
     nom: "Disque dur Seagate 2 To",
     famille: "Stockage",
@@ -127,6 +122,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 9,
     code: "ART009",
     nom: "Imprimante HP LaserJet",
     famille: "Bureautique",
@@ -141,6 +137,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 10,
     code: "ART010",
     nom: "Ramette papier A4",
     famille: "Bureautique",
@@ -155,6 +152,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 11,
     code: "ART011",
     nom: "Webcam Logitech HD",
     famille: "Périphériques",
@@ -169,6 +167,7 @@ export const articles: Article[] = [
     actif: true
   },
   {
+    id: 12,
     code: "ART012",
     nom: "PC HP ProBook",
     famille: "Informatique",
@@ -185,37 +184,32 @@ export const articles: Article[] = [
 ];
 
 // Calcul du prix TTC
-export const calculerTTC = (article: Article): number => {
+export const calculerTTC = (article) => {
   return Number(
     (article.prixHT * (1 + article.tva / 100)).toFixed(2)
   );
 };
 
 // Déterminer l'état du stock
-export const getEtatStock = (article: Article): "Rupture" | "Stock faible" | "Disponible" => {
+export const getEtatStock = (article) => {
   if (article.stock === 0) return "Rupture";
   if (article.stock <= article.seuilAlerte) return "Stock faible";
   return "Disponible";
 };
 
-export interface User {
-  nom: string;
-  prenom: string;
-  login: string;
-  pass: string;
-}
-
-export const users: User[] = [
+export const users = [
   {
     nom: "aboub",
     prenom: "zakaria",
     login: "ABZ1",
-    pass: "1004"
-  }
+    pass: "1004",
+  },
 ];
 
-export function check(login: string, pass: string): boolean {
-  const found = users.find(u => u.login === login && u.pass === pass);
-  return Boolean(found);
+export function check(login, pass) {
+  const finded = users.find((u) => u.login === login && u.pass === pass);
+  if (finded) {
+    return true;
+  }
+  return false;
 }
-

@@ -12,6 +12,9 @@ export const usePanier = create((set) => ({
     set((state) => {
       const existe = state.articles.find((a) => a.id === produit.id);
       if (existe) {
+        if (existe.quantite >= 10) {
+          return state;
+        }
         return {
           articles: state.articles.map((a) =>
             a.id === produit.id ? { ...a, quantite: a.quantite + 1 } : a
@@ -21,7 +24,7 @@ export const usePanier = create((set) => ({
       return {
         articles: [
           ...state.articles,
-          { id: produit.id, nom: produit.nom, prix: produit.prix, quantite: 1 },
+          { id: produit.id, nom: produit.nom, prix: produit.prix ?? produit.prixHT, quantite: 1 },
         ],
       };
     }),

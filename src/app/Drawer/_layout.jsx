@@ -1,10 +1,14 @@
 import { Drawer } from "expo-router/drawer";
 import { Pressable, Text } from "react-native";
 import { useAuth } from "../../context/AuthContext";
+import { usePanier } from "../../store/panierStore";
 
 export default function DrawerLayout() {
   const { user, logout } = useAuth();
   const estAdmin = user?.role === "admin";
+  const total = usePanier((state) =>
+    state.articles.reduce((somme, a) => somme + a.prix * a.quantite, 0)
+  );
 
   return (
     <Drawer
@@ -20,7 +24,7 @@ export default function DrawerLayout() {
     >
       <Drawer.Screen
         name="(tabs)"
-        options={{ title: "Bonjour " + user?.nom, drawerLabel: "Accueil" }}
+        options={{ title: "Bonjour " + user?.nom + " — " + total + " DH", drawerLabel: "Accueil" }}
       />
       <Drawer.Screen
         name="parametre"
