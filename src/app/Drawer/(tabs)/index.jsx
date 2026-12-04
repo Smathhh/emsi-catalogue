@@ -1,9 +1,11 @@
 import { router } from "expo-router";
-import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { articles } from "@/data/Article";
+import { usePanier } from "../../../store/panierStore";
 
 
 export default function Accueil() {
+  const ajouter = usePanier((state) => state.ajouter);
 
   return (
     <ScrollView style={styles.container}>
@@ -13,14 +15,22 @@ export default function Accueil() {
       </Text>
 
       {articles.map(a => (
-        <Pressable key={a.code}
-          onPress={() => router.push({
-            pathname: "/details", params: { code: a.code }
-          })}
-          style={styles.carte}>
-          <Text style={{ fontWeight: "bold" }}>{a.nom}</Text>
-          <Text>{a.famille} — {a.gamme}</Text>
-        </Pressable>
+        <View key={a.code} style={styles.carte}>
+          <Pressable
+            onPress={() => router.push({
+              pathname: "/details", params: { code: a.code }
+            })}>
+            <Text style={{ fontWeight: "bold" }}>{a.nom}</Text>
+            <Text>{a.famille} — {a.gamme}</Text>
+            <Text style={styles.prix}>{a.prixHT} DH</Text>
+          </Pressable>
+          <Pressable
+            style={styles.boutonAjouter}
+            onPress={() => ajouter({ id: a.code, nom: a.nom, prix: a.prixHT })}
+          >
+            <Text style={styles.texteBouton}>Ajouter au panier</Text>
+          </Pressable>
+        </View>
       ))}
 
 
@@ -53,6 +63,10 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: "bold",
     marginBottom: 8
-  }
+  },
+
+  prix: { fontSize: 16, fontWeight: "bold", color: "#1D4ED8", marginTop: 4 },
+  boutonAjouter: { backgroundColor: "#1D4ED8", padding: 10, borderRadius: 8, alignItems: "center", marginTop: 8 },
+  texteBouton: { color: "white", fontWeight: "bold" },
 
 });

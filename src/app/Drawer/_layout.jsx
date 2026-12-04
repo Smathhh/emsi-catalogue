@@ -4,6 +4,7 @@ import { useAuth } from "../../context/AuthContext";
 
 export default function DrawerLayout() {
   const { user, logout } = useAuth();
+  const estAdmin = user?.role === "admin";
 
   return (
     <Drawer
@@ -29,6 +30,12 @@ export default function DrawerLayout() {
         name="apropos"
         options={{ title: "À propos", drawerLabel: "À propos" }}
       />
+      <Drawer.Protected guard={estAdmin}>
+        <Drawer.Screen
+          name="chiffredaffaire"
+          options={{ title: "Chiffre d'affaires", drawerLabel: "Chiffre d'affaires" }}
+        />
+      </Drawer.Protected>
     </Drawer>
   );
 }
