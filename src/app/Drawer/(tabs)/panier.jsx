@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { useDispatch } from "react-redux";
+import { ajouterCommande } from "../../../redux/commandesSlice";
 import { usePanier } from "../../../store/panierStore";
 import { useAuth } from "../../../context/AuthContext";
 
@@ -12,6 +14,7 @@ export default function Panier() {
   const vider = usePanier((state) => state.vider);
 
   const { user } = useAuth(); // l'utilisateur vient toujours du contexte
+  const dispatch = useDispatch();
   const [message, setMessage] = useState("");
 
   // Le total est calculé, pas stocké
@@ -21,6 +24,19 @@ export default function Panier() {
   }
 
   function commander() {
+    // 1. Préparer la commande (id et date calculés ICI, pas dans le reducer)
+    const commande = {
+      id: Date.now(),
+      date: new Date().toLocaleString("fr-FR"),
+      login: user?.login,
+      articles: articles.map((a) => ({ ...a })), // une copie des articles
+      total: total,
+    };
+
+    // 2. Envoyer l'action au store Redux
+    dispatch(ajouterCommande(commande));
+
+    // 3. Comme avant : message + panier vidé (Zustand)
     setMessage("Commande validée pour " + user?.nom + " : " + total + " DH");
     vider();
   }

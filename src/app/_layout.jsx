@@ -1,5 +1,7 @@
 import { Stack } from "expo-router";
+import { Provider } from "react-redux";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { store } from "../redux/store";
 
 // Navigation principale : choisit les écrans selon que l'utilisateur est connecté ou non
 function RootNavigator() {
@@ -27,8 +29,10 @@ function RootNavigator() {
 // Le Provider entoure TOUTE l'application
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <RootNavigator />
-    </AuthProvider>
+    <Provider store={store}>
+      <AuthProvider>
+        <RootNavigator />
+      </AuthProvider>
+    </Provider>
   );
 }

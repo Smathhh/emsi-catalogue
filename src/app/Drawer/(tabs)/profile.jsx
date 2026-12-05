@@ -1,9 +1,13 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useSelector } from "react-redux";
 import { useAuth } from "../../../context/AuthContext";
 
 export default function Profil() {
   const { user, logout } = useAuth(); // l'utilisateur connecté vient du contexte
+  const nbCommandes = useSelector((state) =>
+    state.commandes.liste.filter((c) => c.login === user?.login).length
+  );
 
   const [nom, setNom] = useState(user?.nom ?? "");
   const [email, setEmail] = useState((user?.login ?? "") + "@emsi.ma");
@@ -17,6 +21,7 @@ export default function Profil() {
     <View style={styles.container}>
       <Text style={styles.titre}>Mon Profil</Text>
       <Text style={styles.label}>Connecté en tant que : {user?.login}</Text>
+      <Text style={styles.label}>Commandes passées : {nbCommandes}</Text>
 
       <Text style={styles.label}>Nom</Text>
       <TextInput

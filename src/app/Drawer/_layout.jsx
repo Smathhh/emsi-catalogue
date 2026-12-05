@@ -27,6 +27,10 @@ export default function DrawerLayout() {
         options={{ title: "Bonjour " + user?.nom + " — " + total + " DH", drawerLabel: "Accueil" }}
       />
       <Drawer.Screen
+        name="commandes"
+        options={{ title: "Mes commandes", drawerLabel: "Mes commandes" }}
+      />
+      <Drawer.Screen
         name="parametre"
         options={{ title: "Paramètres", drawerLabel: "Paramètres" }}
       />
