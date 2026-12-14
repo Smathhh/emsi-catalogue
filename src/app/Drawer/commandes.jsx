@@ -1,7 +1,27 @@
-import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
+import { router } from "expo-router";
+import { Alert, FlatList, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useDispatch, useSelector } from "react-redux";
-import { supprimerCommande, viderHistorique } from "../../redux/commandesSlice";
 import { useAuth } from "../../context/AuthContext";
+import { sauvegarderCommande } from "../../Db/database";
+import {
+  supprimerCommande,
+  viderCommandes,
+  viderHistorique,
+} from "../../redux/commandesSlice";
+
+function afficherAlerte(titre, message, onOk) {
+  if (Platform.OS === "web") {
+    window.alert(`${titre}\n\n${message}`);
+    if (onOk) onOk();
+    return;
+  }
+
+  Alert.alert(
+    titre,
+    message,
+    onOk ? [{ text: "OK", onPress: onOk }] : [{ text: "OK" }]
+  );
+}
 
 export default function Commandes() {
   const toutes = useSelector((state) => state.commandes.liste); // lire Redux
@@ -11,47 +31,96 @@ export default function Commandes() {
   // On garde seulement les commandes de l'utilisateur connecté
   const mesCommandes = toutes.filter((c) => c.login === user?.login);
 
-  if (mesCommandes.length === 0) {
-    return (
-      <View style={styles.vide}>
-        <Text style={styles.titre}>Aucune commande pour le moment</Text>
-        <Text style={styles.date}>
-          Passez une commande depuis l&apos;onglet Panier.
-        </Text>
-      </View>
-    );
+  // Contenu complet de la commande (tous les articles)
+  const articlesCommande = mesCommandes.flatMap((c) =>
+    Array.isArray(c.articles) ? c.articles : [c]
+  );
+
+  // Calcul du total (prix × quantité de chaque article)
+  const total = articlesCommande.reduce(
+    (somme, a) => somme + (a.prix ?? 0) * (a.quantite ?? 1),
+    0
+  );
+
+  async function enregistrerCommande() {
+    if (articlesCommande.length === 0) {
+      afficherAlerte(
+        "Commande vide",
+        "Votre commande est vide. Ajoutez des articles avant d'enregistrer."
+      );
+      return;
+    }
+
+    try {
+      await sauvegarderCommande(articlesCommande, total);
+      dispatch(viderCommandes(user?.login));
+
+      afficherAlerte(
+        "Commande enregistrée",
+        `Votre commande de ${total} DH a été enregistrée avec succès.`,
+        () => router.push("/commandes-sauvegardees")
+      );
+    } catch (err) {
+      console.error("Erreur lors de l'enregistrement de la commande :", err);
+      afficherAlerte(
+        "Erreur",
+        "Impossible d'enregistrer la commande dans SQLite."
+      );
+    }
   }
 
   return (
     <View style={styles.container}>
-      <FlatList
-        data={mesCommandes}
-        keyExtractor={(c) => String(c.id)}
-        renderItem={({ item }) => (
-          <View style={styles.carte}>
-            <Text style={styles.titre}>Commande du {item.date}</Text>
+      {mesCommandes.length === 0 ? (
+        <View style={styles.vide}>
+          <Text style={styles.titre}>Aucune commande pour le moment</Text>
+          <Text style={styles.date}>
+            Passez une commande depuis l&apos;onglet Panier.
+          </Text>
+        </View>
+      ) : (
+        <>
+          <FlatList
+            data={mesCommandes}
+            keyExtractor={(c) => String(c.id)}
+            renderItem={({ item }) => (
+              <View style={styles.carte}>
+                <Text style={styles.titre}>Commande du {item.date}</Text>
 
-            {item.articles.map((a) => (
-              <Text key={a.id}>
-                • {a.nom} x {a.quantite} = {a.prix * a.quantite} DH
-              </Text>
-            ))}
+                {item.articles.map((a) => (
+                  <Text key={a.id}>
+                    • {a.nom} x {a.quantite} = {a.prix * a.quantite} DH
+                  </Text>
+                ))}
 
-            <Text style={styles.total}>Total : {item.total} DH</Text>
+                <Text style={styles.total}>Total : {item.total} DH</Text>
 
-            <Pressable onPress={() => dispatch(supprimerCommande(item.id))}>
-              <Text style={styles.supprimer}>Supprimer cette commande</Text>
-            </Pressable>
-          </View>
-        )}
-      />
+                <Pressable onPress={() => dispatch(supprimerCommande(item.id))}>
+                  <Text style={styles.supprimer}>Supprimer cette commande</Text>
+                </Pressable>
+              </View>
+            )}
+          />
+
+          <Text style={styles.totalGeneral}>Total général : {total} DH</Text>
+        </>
+      )}
 
       <Pressable
-        style={styles.bouton}
-        onPress={() => dispatch(viderHistorique(user?.login))}
+        style={[styles.bouton, styles.boutonEnregistrer]}
+        onPress={enregistrerCommande}
       >
-        <Text style={styles.texteBouton}>Vider mon historique</Text>
+        <Text style={styles.texteBouton}>Enregistrer la commande</Text>
       </Pressable>
+
+      {mesCommandes.length > 0 && (
+        <Pressable
+          style={[styles.bouton, styles.boutonVider]}
+          onPress={() => dispatch(viderHistorique(user?.login))}
+        >
+          <Text style={styles.texteBouton}>Vider mon historique</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -63,7 +132,10 @@ const styles = StyleSheet.create({
   titre: { fontSize: 16, fontWeight: "bold", color: "#172B4D", marginBottom: 4 },
   date: { color: "#475569", marginTop: 6, textAlign: "center" },
   total: { fontWeight: "bold", color: "#1D4ED8", marginTop: 6 },
+  totalGeneral: { fontSize: 18, fontWeight: "bold", textAlign: "right", color: "#172B4D", marginVertical: 10 },
   supprimer: { color: "#DC2626", marginTop: 8 },
-  bouton: { backgroundColor: "#DC2626", padding: 15, borderRadius: 8, alignItems: "center", marginTop: 5 },
+  bouton: { padding: 15, borderRadius: 8, alignItems: "center", marginTop: 8 },
+  boutonEnregistrer: { backgroundColor: "#16A34A" },
+  boutonVider: { backgroundColor: "#DC2626" },
   texteBouton: { color: "white", fontWeight: "bold", fontSize: 16 },
 });

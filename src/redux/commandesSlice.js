@@ -25,12 +25,23 @@ const commandesSlice = createSlice({
     viderHistorique: (state, action) => {
       state.liste = state.liste.filter((c) => c.login !== action.payload);
     },
+
+    // Vider les commandes Redux (tout, ou celles d'un utilisateur si un login est fourni)
+    viderCommandes: (state, action) => {
+      state.liste = action.payload
+        ? state.liste.filter((c) => c.login !== action.payload)
+        : [];
+    },
   },
 });
 
 // 4. Les actions, fabriquées automatiquement par createSlice
-export const { ajouterCommande, supprimerCommande, viderHistorique } =
-  commandesSlice.actions;
+export const {
+  ajouterCommande,
+  supprimerCommande,
+  viderHistorique,
+  viderCommandes,
+} = commandesSlice.actions;
 
 // 5. Le reducer, qui sera branché dans le store
 export default commandesSlice.reducer;

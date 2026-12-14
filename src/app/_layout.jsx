@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { Stack } from "expo-router";
 import { Provider } from "react-redux";
 import { AuthProvider, useAuth } from "../context/AuthContext";
+import { initDB } from "../Db/database";
 import { store } from "../redux/store";
 
 // Navigation principale : choisit les écrans selon que l'utilisateur est connecté ou non
@@ -16,6 +18,10 @@ function RootNavigator() {
         <Stack.Screen name="Drawer" options={{ headerShown: false }} />
         <Stack.Screen name="details" options={{ title: "Détails article" }} />
         <Stack.Screen name="detail-client" options={{ title: "Détail client" }} />
+        <Stack.Screen
+          name="commandes-sauvegardees"
+          options={{ title: "Commandes sauvegardées" }}
+        />
       </Stack.Protected>
 
       {/* Écran accessible UNIQUEMENT si NON connecté */}
@@ -28,6 +34,12 @@ function RootNavigator() {
 
 // Le Provider entoure TOUTE l'application
 export default function RootLayout() {
+  useEffect(() => {
+    initDB().catch((err) => {
+      console.error("Erreur lors de l'initialisation de la base SQLite :", err);
+    });
+  }, []);
+
   return (
     <Provider store={store}>
       <AuthProvider>

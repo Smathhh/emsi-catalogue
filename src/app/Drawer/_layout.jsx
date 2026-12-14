@@ -31,6 +31,10 @@ export default function DrawerLayout() {
         options={{ title: "Mes commandes", drawerLabel: "Mes commandes" }}
       />
       <Drawer.Screen
+        name="commandes-sauvegardees"
+        options={{ title: "Commandes sauvegardées", drawerLabel: "Commandes sauvegardées" }}
+      />
+      <Drawer.Screen
         name="parametre"
         options={{ title: "Paramètres", drawerLabel: "Paramètres" }}
       />
