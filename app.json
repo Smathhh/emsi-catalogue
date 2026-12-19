@@ -45,6 +45,18 @@
         {
           "cameraPermission": "EMSI Catalogue utilise la caméra pour scanner les QR codes des produits."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "EMSI Catalogue utilise le micro pour vos notes vocales de livraison."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "EMSI Catalogue utilise Face ID pour confirmer vos commandes."
+        }
       ]
     ],
     "experiments": {

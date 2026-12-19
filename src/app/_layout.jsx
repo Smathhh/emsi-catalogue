@@ -29,6 +29,7 @@ function RootNavigator() {
       {/* Écran accessible UNIQUEMENT si NON connecté */}
       <Stack.Protected guard={!estConnecte}>
         <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="inscription" options={{ title: "Inscription Face ID" }} />
       </Stack.Protected>
     </Stack>
   );

@@ -43,6 +43,28 @@ export async function initDB() {
       if (!nomsColonnes.includes("ville")) {
         await db.execAsync("ALTER TABLE commandes ADD COLUMN ville TEXT");
       }
+
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS utilisateurs (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          nom TEXT NOT NULL,
+          login TEXT NOT NULL UNIQUE,
+          password TEXT NOT NULL,
+          role TEXT DEFAULT 'etudiant',
+          face_photo TEXT,
+          face_signature TEXT
+        );
+      `);
+
+      // Utilisateurs par défaut (pour qu'ils puissent aussi enregistrer leur Face ID)
+      await db.runAsync(
+        "INSERT OR IGNORE INTO utilisateurs (nom, login, password, role) VALUES (?, ?, ?, ?)",
+        ["Enseignant", "admin", "1234", "admin"]
+      );
+      await db.runAsync(
+        "INSERT OR IGNORE INTO utilisateurs (nom, login, password, role) VALUES (?, ?, ?, ?)",
+        ["Etudiant EMSI", "emsi", "2026", "etudiant"]
+      );
     })().catch((err) => {
       initPromise = null;
       throw err;
@@ -85,4 +107,94 @@ export async function supprimerCommande(id) {
   await initDB();
   const db = await getDB();
   await db.runAsync("DELETE FROM commandes WHERE id = ?", [id]);
+}
+
+function mapperUtilisateur(row) {
+  if (!row) return null;
+  let faceSignature = null;
+  if (row.face_signature) {
+    try {
+      faceSignature = JSON.parse(row.face_signature);
+    } catch {
+      faceSignature = null;
+    }
+  }
+  return {
+    id: row.id,
+    nom: row.nom,
+    login: row.login,
+    role: row.role ?? "etudiant",
+    facePhoto: row.face_photo ?? null,
+    faceSignature,
+  };
+}
+
+export async function inscrireUtilisateur({
+  nom,
+  login,
+  password,
+  facePhoto = null,
+  faceSignature = null,
+}) {
+  await initDB();
+  const nomNettoye = String(nom ?? "").trim();
+  const loginNettoye = String(login ?? "").trim();
+  const passwordNettoye = String(password ?? "");
+
+  if (!nomNettoye || !loginNettoye || !passwordNettoye) {
+    throw new Error("Veuillez remplir le nom, le login et le mot de passe.");
+  }
+
+  const db = await getDB();
+  const signatureJson = faceSignature ? JSON.stringify(faceSignature) : null;
+
+  try {
+    const result = await db.runAsync(
+      "INSERT INTO utilisateurs (nom, login, password, role, face_photo, face_signature) VALUES (?, ?, ?, ?, ?, ?)",
+      [nomNettoye, loginNettoye, passwordNettoye, "etudiant", facePhoto, signatureJson]
+    );
+    return {
+      id: result.lastInsertRowId,
+      nom: nomNettoye,
+      login: loginNettoye,
+      role: "etudiant",
+      facePhoto,
+      faceSignature,
+    };
+  } catch (err) {
+    const msg = String(err?.message ?? "");
+    if (msg.toUpperCase().includes("UNIQUE")) {
+      throw new Error("Ce login est déjà utilisé.");
+    }
+    throw err;
+  }
+}
+
+export async function verifierUtilisateurDB(login, password) {
+  await initDB();
+  const db = await getDB();
+  const row = await db.getFirstAsync(
+    "SELECT id, nom, login, role, face_photo, face_signature FROM utilisateurs WHERE login = ? AND password = ?",
+    [String(login ?? "").trim(), String(password ?? "")]
+  );
+  return mapperUtilisateur(row);
+}
+
+export async function getUtilisateursAvecVisage() {
+  await initDB();
+  const db = await getDB();
+  const rows = await db.getAllAsync(
+    "SELECT id, nom, login, role, face_photo, face_signature FROM utilisateurs WHERE face_signature IS NOT NULL"
+  );
+  return rows.map(mapperUtilisateur).filter((u) => Array.isArray(u?.faceSignature));
+}
+
+export async function mettreAJourVisageUtilisateur(login, facePhoto, faceSignature) {
+  await initDB();
+  const db = await getDB();
+  const signatureJson = faceSignature ? JSON.stringify(faceSignature) : null;
+  await db.runAsync(
+    "UPDATE utilisateurs SET face_photo = ?, face_signature = ? WHERE login = ?",
+    [facePhoto ?? null, signatureJson, String(login ?? "").trim()]
+  );
 }
