@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, Pressable, StyleSheet, Text, View } from "react-native";
 import { getCommandes, supprimerCommande } from "../Db/database";
+import { ouvrirDansLaCarte } from "../utilitaires/position";
 
 export default function CommandesSauvegardees() {
   const [commandes, setCommandes] = useState([]);
@@ -67,12 +68,23 @@ export default function CommandesSauvegardees() {
               {item.ville ? ` (${item.ville})` : ""}
             </Text>
 
-            <Pressable
-              style={styles.boutonSupprimer}
-              onPress={() => handleSupprimer(item.id)}
-            >
-              <Text style={styles.texteSupprimer}>Supprimer</Text>
-            </Pressable>
+            <View style={styles.actions}>
+              {item.latitude != null && item.longitude != null && (
+                <Pressable
+                  style={styles.boutonCarte}
+                  onPress={() => ouvrirDansLaCarte(item.latitude, item.longitude)}
+                >
+                  <Text style={styles.texteCarte}>Voir sur la carte</Text>
+                </Pressable>
+              )}
+
+              <Pressable
+                style={styles.boutonSupprimer}
+                onPress={() => handleSupprimer(item.id)}
+              >
+                <Text style={styles.texteSupprimer}>Supprimer</Text>
+              </Pressable>
+            </View>
           </View>
         )}
       />
@@ -87,8 +99,21 @@ const styles = StyleSheet.create({
   titre: { fontSize: 16, fontWeight: "bold", color: "#172B4D", marginBottom: 4 },
   date: { color: "#475569", marginTop: 6, textAlign: "center" },
   total: { fontWeight: "bold", color: "#1D4ED8", marginTop: 6 },
-  boutonSupprimer: {
+  actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
     marginTop: 8,
+  },
+  boutonCarte: {
+    backgroundColor: "#DBEAFE",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    alignSelf: "flex-start",
+  },
+  texteCarte: { color: "#1D4ED8", fontWeight: "bold" },
+  boutonSupprimer: {
     backgroundColor: "#FEE2E2",
     paddingVertical: 8,
     paddingHorizontal: 12,

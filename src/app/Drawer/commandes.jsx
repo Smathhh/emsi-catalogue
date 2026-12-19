@@ -3,7 +3,7 @@ import { Alert, FlatList, Platform, Pressable, StyleSheet, Text, View } from "re
 import { useDispatch, useSelector } from "react-redux";
 import { useAuth } from "../../context/AuthContext";
 import { sauvegarderCommande } from "../../Db/database";
-import { lirePosition } from "../../utilitaires/position";
+import { lirePosition, ouvrirDansLaCarte } from "../../utilitaires/position";
 import {
   supprimerCommande,
   viderCommandes,
@@ -104,6 +104,15 @@ export default function Commandes() {
                   {item.ville ? ` (${item.ville})` : ""}
                 </Text>
 
+                {item.latitude != null && item.longitude != null && (
+                  <Pressable
+                    style={styles.boutonCarte}
+                    onPress={() => ouvrirDansLaCarte(item.latitude, item.longitude)}
+                  >
+                    <Text style={styles.texteCarte}>Voir sur la carte</Text>
+                  </Pressable>
+                )}
+
                 <Pressable onPress={() => dispatch(supprimerCommande(item.id))}>
                   <Text style={styles.supprimer}>Supprimer cette commande</Text>
                 </Pressable>
@@ -142,6 +151,15 @@ const styles = StyleSheet.create({
   date: { color: "#475569", marginTop: 6, textAlign: "center" },
   total: { fontWeight: "bold", color: "#1D4ED8", marginTop: 6 },
   totalGeneral: { fontSize: 18, fontWeight: "bold", textAlign: "right", color: "#172B4D", marginVertical: 10 },
+  boutonCarte: {
+    marginTop: 8,
+    backgroundColor: "#DBEAFE",
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 6,
+    alignSelf: "flex-start",
+  },
+  texteCarte: { color: "#1D4ED8", fontWeight: "bold" },
   supprimer: { color: "#DC2626", marginTop: 8 },
   bouton: { padding: 15, borderRadius: 8, alignItems: "center", marginTop: 8 },
   boutonEnregistrer: { backgroundColor: "#16A34A" },
