@@ -1,7 +1,8 @@
 import { articles, calculerTTC } from "@/data/Article";
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Button, Pressable, StyleSheet, Text, View } from "react-native";
+import { Button, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import QRCode from "react-native-qrcode-svg";
 import { usePanier } from "../store/panierStore";
 
 export default function Details() {
@@ -34,11 +35,25 @@ export default function Details() {
   const total = calculerTTC(article) * quantite;
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.container}
+      contentContainerStyle={{ paddingBottom: 30 }}
+    >
 
       <Text style={styles.titre}>
         {article.nom}
       </Text>
+
+      <View style={styles.qrBox}>
+        <QRCode
+          value={`EMSI-PRODUIT:${article.id}`}
+          size={160}
+          quietZone={12}
+          backgroundColor="white"
+          color="black"
+        />
+        <Text style={styles.qrTexte}>EMSI-PRODUIT:{article.id}</Text>
+      </View>
 
       <Text>Code : {article.code}</Text>
       <Text>Marque : {article.marque}</Text>
@@ -85,7 +100,7 @@ export default function Details() {
         onPress={() => router.back()}
       />
 
-    </View>
+    </ScrollView>
   );
 }
 
@@ -101,6 +116,21 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: "bold",
     marginBottom: 20
+  },
+
+  qrBox: {
+    backgroundColor: "white",
+    padding: 14,
+    borderRadius: 10,
+    alignItems: "center",
+    alignSelf: "center",
+    marginBottom: 16,
+    gap: 6,
+  },
+
+  qrTexte: {
+    fontSize: 13,
+    color: "#475569",
   },
 
   prix: {

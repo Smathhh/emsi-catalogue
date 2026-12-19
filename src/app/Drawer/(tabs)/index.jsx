@@ -34,6 +34,22 @@ export default function Accueil() {
       <FlatList
         data={articles}
         keyExtractor={(item) => String(item.id)}
+        ListHeaderComponent={
+          <View style={styles.enteteActions}>
+            <Pressable
+              style={styles.boutonAjouter}
+              onPress={() => router.push("/scanner")}
+            >
+              <Text style={styles.texteBouton}>Scanner un QR code</Text>
+            </Pressable>
+            <Pressable
+              style={[styles.boutonAjouter, styles.boutonQR]}
+              onPress={() => router.push("/etiquettes")}
+            >
+              <Text style={styles.texteBouton}>QR codes produits</Text>
+            </Pressable>
+          </View>
+        }
         renderItem={({ item }) => (
           <View style={styles.carte}>
             <Pressable
@@ -80,8 +96,10 @@ const styles = StyleSheet.create({
     marginBottom: 8
   },
 
+  enteteActions: { marginBottom: 12, gap: 4 },
   prix: { fontSize: 16, fontWeight: "bold", color: "#1D4ED8", marginTop: 4 },
   boutonAjouter: { backgroundColor: "#1D4ED8", padding: 10, borderRadius: 8, alignItems: "center", marginTop: 8 },
+  boutonQR: { backgroundColor: "#172B4D" },
   texteBouton: { color: "white", fontWeight: "bold" },
 
 });

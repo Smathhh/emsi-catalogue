@@ -22,6 +22,8 @@ function RootNavigator() {
           name="commandes-sauvegardees"
           options={{ title: "Commandes sauvegardées" }}
         />
+        <Stack.Screen name="scanner" options={{ title: "Scanner un produit" }} />
+        <Stack.Screen name="etiquettes" options={{ title: "QR codes produits" }} />
       </Stack.Protected>
 
       {/* Écran accessible UNIQUEMENT si NON connecté */}
