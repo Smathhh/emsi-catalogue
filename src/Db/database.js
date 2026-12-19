@@ -1,4 +1,5 @@
 import * as SQLite from "expo-sqlite";
+import { estModeleVisageValide } from "../utilitaires/faceIdCamera";
 
 let dbPromise = null;
 let initPromise = null;
@@ -186,7 +187,7 @@ export async function getUtilisateursAvecVisage() {
   const rows = await db.getAllAsync(
     "SELECT id, nom, login, role, face_photo, face_signature FROM utilisateurs WHERE face_signature IS NOT NULL"
   );
-  return rows.map(mapperUtilisateur).filter((u) => Array.isArray(u?.faceSignature));
+  return rows.map(mapperUtilisateur).filter((u) => estModeleVisageValide(u?.faceSignature));
 }
 
 export async function mettreAJourVisageUtilisateur(login, facePhoto, faceSignature) {

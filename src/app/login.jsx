@@ -32,9 +32,9 @@ export default function Login() {
     // Si ok : rien à faire ! Le Stack.Protected affiche automatiquement l'app.
   }
 
-  async function handleFaceLogin({ faceSignature }) {
+  async function handleFaceLogin({ sample }) {
     setErreur("");
-    const res = await loginParVisage(faceSignature);
+    const res = await loginParVisage(sample);
     if (res.ok) {
       vibrerCourte();
     } else {
@@ -90,8 +90,10 @@ export default function Login() {
       {afficherFaceId && (
         <View style={styles.cameraWrapper}>
           <CameraFaceId
+            mode="verification"
+            autoDemarrer={true}
             titre="Connexion par Face ID"
-            boutonLabel="Scanner mon visage"
+            boutonLabel="Scanner à nouveau"
             onCapture={handleFaceLogin}
             onAnnuler={() => setAfficherFaceId(false)}
           />

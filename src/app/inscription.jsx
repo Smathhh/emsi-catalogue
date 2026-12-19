@@ -97,7 +97,7 @@ export default function Inscription() {
         {faceSignature && facePhoto ? (
           <View style={styles.captureValidee}>
             <Image source={{ uri: facePhoto }} style={styles.photo} />
-            <Text style={styles.succes}>Visage capturé ✓</Text>
+            <Text style={styles.succes}>Visage entraîné (3 captures) ✓</Text>
             <Pressable
               style={styles.boutonReprendre}
               onPress={() => {
@@ -105,13 +105,15 @@ export default function Inscription() {
                 setFaceSignature(null);
               }}
             >
-              <Text style={styles.texteReprendre}>Reprendre la photo</Text>
+              <Text style={styles.texteReprendre}>Réentraîner le visage</Text>
             </Pressable>
           </View>
         ) : (
           <CameraFaceId
-            titre="Enregistrez votre visage"
-            boutonLabel="Capturer mon visage"
+            mode="entrainement"
+            autoDemarrer={true}
+            titre="Entraînement Face ID (3 captures)"
+            boutonLabel="Relancer l'entraînement"
             onCapture={handleCapture}
           />
         )}

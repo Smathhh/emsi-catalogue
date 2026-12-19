@@ -7,7 +7,7 @@ import {
   verifierUtilisateurDB,
 } from "../Db/database";
 import { usePanier } from "../store/panierStore";
-import { comparerVisages, SEUIL_FACE_ID } from "../utilitaires/faceIdCamera";
+import { comparerModeleVisage, SEUIL_FACE_ID } from "../utilitaires/faceIdCamera";
 
 // 1. Créer le contexte (une "boîte" partagée par toute l'application)
 const AuthContext = createContext(null);
@@ -56,20 +56,20 @@ export function AuthProvider({ children }) {
   }
 
   // Connexion par reconnaissance faciale (caméra frontale)
-  async function loginParVisage(faceSignature) {
+  async function loginParVisage(liveSample) {
     const utilisateurs = await getUtilisateursAvecVisage();
     if (utilisateurs.length === 0) {
       return {
         ok: false,
         score: 0,
-        raison: "Aucun visage inscrit. Créez d'abord un compte avec Face ID.",
+        raison: "Aucun visage entraîné. Créez un compte ou mettez à jour votre Face ID.",
       };
     }
 
     let meilleur = null;
     let meilleurScore = 0;
     for (const u of utilisateurs) {
-      const score = comparerVisages(faceSignature, u.faceSignature);
+      const score = comparerModeleVisage(liveSample, u.faceSignature);
       if (score > meilleurScore) {
         meilleurScore = score;
         meilleur = u;

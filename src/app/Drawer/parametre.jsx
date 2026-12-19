@@ -3,7 +3,11 @@ import { router, useFocusEffect } from "expo-router";
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import CameraFaceId from "../../components/CameraFaceId";
 import { useAuth } from "../../context/AuthContext";
-import { comparerVisages, SEUIL_FACE_ID } from "../../utilitaires/faceIdCamera";
+import {
+  comparerModeleVisage,
+  estModeleVisageValide,
+  SEUIL_FACE_ID,
+} from "../../utilitaires/faceIdCamera";
 import {
   arreterVibration,
   vibrerAlerte,
@@ -13,7 +17,7 @@ import {
 
 export default function Parametre() {
   const { user, enregistrerMonVisage, logout } = useAuth();
-  const aFaceId = Array.isArray(user?.faceSignature);
+  const aFaceId = estModeleVisageValide(user?.faceSignature);
 
   const [autorise, setAutorise] = useState(!aFaceId);
   const [erreur, setErreur] = useState("");
@@ -23,12 +27,12 @@ export default function Parametre() {
     useCallback(() => {
       setErreur("");
       setModeEnrolement(false);
-      setAutorise(!Array.isArray(user?.faceSignature));
+      setAutorise(!estModeleVisageValide(user?.faceSignature));
     }, [user?.faceSignature])
   );
 
-  async function verifierVisage({ faceSignature }) {
-    const score = comparerVisages(faceSignature, user?.faceSignature);
+  async function verifierVisage({ sample }) {
+    const score = comparerModeleVisage(sample, user?.faceSignature);
     if (score >= SEUIL_FACE_ID) {
       setErreur("");
       setAutorise(true);
@@ -55,8 +59,10 @@ export default function Parametre() {
       >
         <Text style={styles.titreVerrou}>Paramètres verrouillés</Text>
         <CameraFaceId
+          mode="verification"
+          autoDemarrer={true}
           titre="Déverrouiller les paramètres"
-          boutonLabel="Scanner mon visage"
+          boutonLabel="Scanner à nouveau"
           onCapture={verifierVisage}
         />
         {erreur !== "" && <Text style={styles.erreur}>{erreur}</Text>}
@@ -88,8 +94,10 @@ export default function Parametre() {
       {modeEnrolement ? (
         <View style={{ marginBottom: 20 }}>
           <CameraFaceId
-            titre="Enregistrer mon Face ID (caméra)"
-            boutonLabel="Capturer mon visage"
+            mode="entrainement"
+            autoDemarrer={true}
+            titre="Entraînement Face ID (3 captures)"
+            boutonLabel="Relancer l'entraînement"
             onCapture={sauvegarderNouveauVisage}
             onAnnuler={() => setModeEnrolement(false)}
           />
