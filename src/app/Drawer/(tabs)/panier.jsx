@@ -4,6 +4,7 @@ import { useDispatch } from "react-redux";
 import { ajouterCommande } from "../../../redux/commandesSlice";
 import { usePanier } from "../../../store/panierStore";
 import { useAuth } from "../../../context/AuthContext";
+import { lirePosition } from "../../../utilitaires/position";
 
 export default function Panier() {
   // Chaque sélecteur lit UNE seule chose du store
@@ -23,7 +24,9 @@ export default function Panier() {
     total = total + a.prix * a.quantite;
   }
 
-  function commander() {
+  async function commander() {
+    const position = await lirePosition(); // peut être null
+
     // 1. Préparer la commande (id et date calculés ICI, pas dans le reducer)
     const commande = {
       id: Date.now(),
@@ -31,13 +34,21 @@ export default function Panier() {
       login: user?.login,
       articles: articles.map((a) => ({ ...a })), // une copie des articles
       total: total,
+      ...position,
     };
 
     // 2. Envoyer l'action au store Redux
     dispatch(ajouterCommande(commande));
 
     // 3. Comme avant : message + panier vidé (Zustand)
-    setMessage("Commande validée pour " + user?.nom + " : " + total + " DH");
+    setMessage(
+      "Commande validée pour " +
+        user?.nom +
+        " : " +
+        total +
+        " DH" +
+        (position?.ville ? " à " + position.ville : "")
+    );
     vider();
   }
 

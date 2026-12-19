@@ -3,6 +3,7 @@ import { Alert, FlatList, Platform, Pressable, StyleSheet, Text, View } from "re
 import { useDispatch, useSelector } from "react-redux";
 import { useAuth } from "../../context/AuthContext";
 import { sauvegarderCommande } from "../../Db/database";
+import { lirePosition } from "../../utilitaires/position";
 import {
   supprimerCommande,
   viderCommandes,
@@ -52,7 +53,9 @@ export default function Commandes() {
     }
 
     try {
-      await sauvegarderCommande(articlesCommande, total);
+      const position =
+        mesCommandes.find((c) => c.latitude != null) ?? (await lirePosition());
+      await sauvegarderCommande(articlesCommande, total, position);
       dispatch(viderCommandes(user?.login));
 
       afficherAlerte(
@@ -94,6 +97,12 @@ export default function Commandes() {
                 ))}
 
                 <Text style={styles.total}>Total : {item.total} DH</Text>
+
+                <Text>
+                  X (longitude) : {item.longitude ?? "non disponible"} | Y (latitude) :{" "}
+                  {item.latitude ?? "non disponible"}
+                  {item.ville ? ` (${item.ville})` : ""}
+                </Text>
 
                 <Pressable onPress={() => dispatch(supprimerCommande(item.id))}>
                   <Text style={styles.supprimer}>Supprimer cette commande</Text>

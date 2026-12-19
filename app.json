@@ -33,7 +33,13 @@
           "imageWidth": 76
         }
       ],
-      "expo-sqlite"
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "EMSI Catalogue utilise votre position pour localiser vos commandes."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

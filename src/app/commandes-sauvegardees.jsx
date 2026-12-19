@@ -61,6 +61,12 @@ export default function CommandesSauvegardees() {
 
             <Text style={styles.total}>Total : {item.total} DH</Text>
 
+            <Text>
+              X (longitude) : {item.longitude ?? "non disponible"} | Y (latitude) :{" "}
+              {item.latitude ?? "non disponible"}
+              {item.ville ? ` (${item.ville})` : ""}
+            </Text>
+
             <Pressable
               style={styles.boutonSupprimer}
               onPress={() => handleSupprimer(item.id)}
